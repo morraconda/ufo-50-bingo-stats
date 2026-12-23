@@ -12,7 +12,7 @@ npx serve .          # then open the printed URL, usually http://localhost:3000
 
 On this machine PowerShell's execution policy blocks the `.ps1` wrappers, so use `npx.cmd serve .` / `npm.cmd` instead.
 
-A web server is required: the season and non-league pages load ES modules, which browsers fetch under CORS, so opening the `.html` files via `file://` fails. (`season3-legacy.html` and `graph/` use classic scripts and would work from `file://`, except the legacy page also fetches `goal types.csv` locally.)
+A web server is required: the season and non-league pages load ES modules, which browsers fetch under CORS, so opening the `.html` files via `file://` fails. (`season3-legacy.html` uses classic scripts and would work from `file://`, except it also fetches `goal types.csv` locally.)
 
 Deploy is a push to `main` — GitHub Pages serves the repo root, with `index.html` as the landing page.
 
@@ -20,7 +20,7 @@ Deploy is a push to `main` — GitHub Pages serves the repo root, with `index.ht
 
 Every page pulls a published Google Sheet's CSV export at request time (`.../export?format=csv&gid=0`). These sheets are publicly shared and served with permissive CORS, so no API key is involved — the key in `sheets-api.js` is vestigial and unused. There is no local data file; the old `UFO 50 Bingo S3 stats - Data.csv` was deleted and its contents now live in the Season 3 sheet.
 
-Season pages declare their sheet inline via `window.SEASON_CONFIG` in the HTML head. The non-league sheet id is hardcoded in `nonleague/sheet.js`; the scatter plot's is in `graph/graph.js`.
+Season pages declare their sheet inline via `window.SEASON_CONFIG` in the HTML head. The non-league sheet id is hardcoded in `nonleague/sheet.js`. The scatter plot combines every season, so it reads all four ids from `season/registry.js`; when adding a season, add it there as well as giving it a page.
 
 League sheets share one column layout (`Week, Tier, #, Player 1, Player 2, Date, Completed by, Game, Goal, ...`). The non-league sheet does not: it has `Name, Date, Completed by, Game, ...` with no player pair and no tier.
 
@@ -32,7 +32,7 @@ League sheets share one column layout (`Week, Tier, #, Player 1, Player 2, Date,
 | `season3/2/1.html` | `season-app.js` | Same app, different sheet |
 | `nonleague.html` | `nonleague-app.js` | Date-period axis instead of tier |
 | `season3-legacy.html` | `app.js` + `sheets-api.js` | Frozen original; the only page with the goal-type (difficulty) selector |
-| `graph/index.html` | `graph/graph.js` | Standalone Season 3 scatter plot |
+| `graph/index.html` | `graph/graph.js` | Scatter plot, all seasons combined by default, with per-season tabs |
 
 `app.js` and `sheets-api.js` are the pre-refactor globals-on-`window` lineage, kept only for the legacy page. Don't extend them — but they are useful as a behavioural reference (see Verifying changes).
 
@@ -41,7 +41,7 @@ League sheets share one column layout (`Week, Tier, #, Player 1, Player 2, Date,
 Three module directories, all plain ES modules with no bundler:
 
 - `lib/` — shared by every dashboard: `csv`, `util`, `games`, `stats`, `bars`, `sorting`, `dom`
-- `season/` — league-specific: `sheets`, `filters`, `labels`, `sorting` (tier ordering)
+- `season/` — league-specific: `sheets`, `filters`, `labels`, `sorting` (tier ordering), `registry` (every season's sheet id)
 - `nonleague/` — `sheet`, `period`, `filters`, `labels`
 
 `lib/dom.js` holds only the furniture both page types share; each app builds its own `controls` map, because the middle filter row differs (tier vs. date period).

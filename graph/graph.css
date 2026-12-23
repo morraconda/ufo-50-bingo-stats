@@ -77,3 +77,54 @@
   stroke-width: 1;
   stroke-dasharray: 2 2;
 }
+
+/* The season tabs here are buttons (they switch data in place) rather than links. */
+.graph-page button.season-tab {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* S3 -> S4 view: arrow from a game's earlier position to its disk. Stroke colours are set
+   per arrow in graph.js from SHIFT_BANDS, so don't set stroke here: CSS would override them. */
+.scatter-svg .shift-arrow {
+  stroke-width: 2;
+  opacity: 0.85;
+}
+
+.scatter-svg .shift-origin {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+
+.shift-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: -0.25rem 0 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.shift-legend[hidden] {
+  display: none;
+}
+
+.shift-legend-title {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.shift-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.shift-legend-swatch {
+  display: inline-block;
+  width: 1.4rem;
+  height: 0.25rem;
+  border-radius: 0.125rem;
+}

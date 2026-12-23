@@ -4,22 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>All games — UFO Bingo Stats</title>
+    <script>
+      // `npx serve` answers /graph without redirecting to /graph/, which would resolve the
+      // relative paths below against the site root. Pin the base to this folder first.
+      if (!location.pathname.endsWith("/") && !/\.html?$/.test(location.pathname)) {
+        const base = document.createElement("base");
+        base.href = location.pathname + "/";
+        document.head.appendChild(base);
+      }
+    </script>
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="./graph.css" />
   </head>
   <body>
     <main class="container graph-page">
       <header>
+        <nav id="seasonTabs" class="season-tabs" aria-label="Season"></nav>
         <p class="nav-link">
           <a href="../index.html">← Dashboard</a>
         </p>
-        <h1>All games scatter</h1>
+        <h1 id="graphTitle">All games scatter</h1>
         <p>
-          Each point is one of the 51 games in the dataset. Horizontal axis is
-          goal completion rate (0–100%). Vertical axis is fixed from 0 to 25 and
-          shows the average bingo <code>Order</code> when goals are completed
-          (lower means completed earlier in matches on average). Points are
-          labeled with the game name.
+          Each disk is one game, built from every league goal in the selected
+          season(s). The horizontal axis is goal completion rate. The vertical
+          axis is the average bingo <code>Order</code> when the game's goals are
+          completed: lower means they tend to get done earlier in a match.
+          Hover a disk for its exact numbers.
         </p>
       </header>
 
@@ -27,7 +37,7 @@
         <svg
           id="scatterSvg"
           class="scatter-svg"
-          viewBox="0 0 1100 560"
+          viewBox="0 0 1600 900"
           role="img"
           aria-labelledby="scatterTitle scatterDesc"
         >
@@ -39,9 +49,11 @@
         </svg>
       </section>
 
-      <section id="graphStatus" class="status">Loading CSV data...</section>
+      <div id="shiftLegend" class="shift-legend" hidden></div>
+
+      <section id="graphStatus" class="status">Loading data from Google Sheets...</section>
     </main>
 
-    <script src="./graph.js" defer></script>
+    <script type="module" src="./graph.js"></script>
   </body>
 </html>
